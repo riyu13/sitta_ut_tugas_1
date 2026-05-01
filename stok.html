@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Bahan Ajar - Universitas Terbuka</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <style>
+      .stok-controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .stok-controls .form-control {
+        max-width: 280px;
+      }
+      .stok-count {
+        font-size: 13px;
+        color: var(--ut-gray);
+        margin-left: auto;
+      }
+      .stok-low {
+        color: var(--ut-red);
+        font-weight: 700;
+      }
+      .stok-ok {
+        color: var(--ut-green);
+        font-weight: 700;
+      }
+      .action-btns {
+        display: flex;
+        gap: 6px;
+      }
+      .row-highlight {
+        background: #fefce8 !important;
+        animation: highlight 1.5s ease;
+      }
+      @keyframes highlight {
+        0% {
+          background: #d1fae5 !important;
+        }
+        100% {
+          background: #fefce8 !important;
+        }
+      }
+      .filter-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .filter-chip {
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1.5px solid var(--ut-border);
+        background: white;
+        color: var(--ut-gray);
+        transition: var(--transition);
+      }
+      .filter-chip.active,
+      .filter-chip:hover {
+        background: var(--ut-blueut);
+        color: white;
+      }
+      .no-data {
+        text-align: center;
+        padding: 40px;
+        color: var(--ut-gray);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar" id="navbar">
+      <div class="navbar-brand">
+        <div class="navbar-logo">
+          <img
+            src="assets/logo-ut.png"
+            style="width: 35px; height: auto"
+            alt="Logo UT"
+          />
+        </div>
+        <div class="navbar-title">
+          <span class="first-child">Universitas Terbuka</span>
+          <span class="last-child">Daerah Malang</span>
+        </div>
+      </div>
+
+      <ul class="navbar-nav">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="stok.html" class="active">Stock</a></li>
+        <li><a href="tracking.html">Tracking</a></li>
+        <li class="dropdown">
+          <a href="javascript:void(0)"
+            >Laporan <i class="fa fa-caret-down"></i
+          ></a>
+          <div class="dropdown-menu">
+            <a href="laporan.html#monitoring">Monitor</a>
+            <a href="laporan.html#rekap">Rekap</a>
+          </div>
+        </li>
+        <li><a href="histori.html">Histori</a></li>
+      </ul>
+
+      <div class="navbar-user">
+        <div class="user-avatar" id="userAvatar"></div>
+        <div
+          class="user-name"
+          id="userName"
+          style="margin-right: 15px; font-weight: 500"
+        ></div>
+        <button
+          class="btn-logout"
+          onclick="logout()"
+          title="Keluar"
+          style="cursor: pointer; border: none; background: none"
+        >
+          <i
+            class="fa fa-sign-out"
+            aria-hidden="true"
+            style="font-size: 1.2rem; color: #dc3545"
+          ></i>
+        </button>
+      </div>
+    </nav>
+
+    <div class="page-wrapper">
+      <div class="page-header">
+        <h1>Informasi Stok Bahan Ajar</h1>
+        <p>Kelola dan pantau stok bahan ajar yang tersedia di gudang</p>
+      </div>
+
+      <div class="summary-bar" id="summaryBar"></div>
+
+      <div class="card">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+          "
+        >
+          <div class="card-title" style="margin: 0">
+            <span class="icon icon-green"><i class="fa fa-book"></i></span> Data
+            Bahan Ajar
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modalTambah')">
+            <i class="fa fa-plus"></i> Tambah Stok Baru
+          </button>
+        </div>
+
+        <div class="stok-controls">
+          <div class="input-group" style="flex: 1; max-width: 300px">
+            <span class="input-icon"><i class="fa fa-search"></i></span>
+            <input
+              type="text"
+              id="searchStok"
+              class="form-control"
+              placeholder="Cari kode / nama barang..."
+              oninput="filterTable()"
+            />
+          </div>
+          <div class="filter-chips" id="filterChips">
+            <span class="filter-chip active" onclick="setFilter(this, 'all')"
+              >Semua</span
+            >
+            <span
+              style="background-color: red; color: #f8fafc"
+              class="filter-chip"
+              onclick="setFilter(this, 'low')"
+            >
+              <i class="fa fa-exclamation-triangle"></i> Stok Rendah
+            </span>
+            <span
+              style="background-color: green; color: #f8fafc"
+              class="filter-chip"
+              onclick="setFilter(this, 'ok')"
+            >
+              <i class="fa fa-check-circle"></i> Stok Cukup
+            </span>
+          </div>
+          <span class="stok-count" id="stokCount"></span>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="stokTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Kode Lokasi</th>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Jenis</th>
+                <th style="text-align: center">Edisi</th>
+                <th>Stok</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="stokTableBody"></tbody>
+          </table>
+          <div
+            class="no-data"
+            id="noDataMsg"
+            style="
+              display: none;
+              text-align: center;
+              padding: 40px;
+              color: #64748b;
+            "
+          >
+            <i
+              class="fa fa-search"
+              style="font-size: 2rem; display: block; margin-bottom: 10px"
+            ></i>
+            Tidak ada data yang sesuai dengan pencarian.
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Tambah Stok -->
+      <div class="modal-overlay" id="modalTambah">
+        <div class="modal" style="max-width: 520px">
+          <div class="modal-header">
+            <div class="modal-title">
+              <i class="fa fa-plus-circle"></i> Tambah Stok Bahan Ajar
+            </div>
+            <button class="modal-close" onclick="closeModal('modalTambah')">
+              <i class="fa fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+            >
+              <div class="form-group">
+                <label class="form-label"
+                  >Kode Lokasi <span class="required">*</span></label
+                >
+                <input
+                  type="text"
+                  id="inpKodeLokasi"
+                  class="form-control"
+                  placeholder="OTMP06"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label"
+                  >Kode Barang <span class="required">*</span></label
+                >
+                <input
+                  type="text"
+                  id="inpKodeBarang"
+                  class="form-control"
+                  placeholder="XXXX0000"
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"
+                >Nama Barang <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                id="inpNamaBarang"
+                class="form-control"
+                placeholder="Nama bahan ajar"
+              />
+            </div>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 12px;
+              "
+            >
+              <div class="form-group">
+                <label class="form-label">Jenis Barang</label>
+                <select id="inpJenis" class="form-control">
+                  <option value="BMP">BMP</option>
+                  <option value="Suplemen">Suplemen</option>
+                  <option value="Panduan">Panduan</option>
+                  <option value="CD">CD</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Edisi</label>
+                <input
+                  type="number"
+                  id="inpEdisi"
+                  class="form-control"
+                  placeholder="1"
+                  min="1"
+                  value="1"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label"
+                  >Jumlah Stok <span class="required">*</span></label
+                >
+                <input
+                  type="number"
+                  id="inpStok"
+                  class="form-control"
+                  placeholder="0"
+                  min="0"
+                  value="0"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              class="btn btn-secondary"
+              onclick="closeModal('modalTambah')"
+            >
+              <i class="fa fa-times"></i>Batal
+            </button>
+            <button class="btn btn-primary" onclick="tambahStok()">
+              <i class="fa fa-save"></i>Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Edit Stok -->
+      <div class="modal-overlay" id="modalEdit">
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-title">
+              <i class="fa fa-pencil"></i> Edit Stok Bahan Ajar
+            </div>
+            <button class="modal-close" onclick="closeModal('modalEdit')">
+              <i class="fa fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="editIndex" />
+            <div class="form-group">
+              <label class="form-label">Nama Barang</label>
+              <input
+                type="text"
+                id="editNama"
+                class="form-control"
+                readonly
+                style="background: #f8fafc"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label"
+                >Perubahan Stok <span class="required">*</span></label
+              >
+              <div style="display: flex; gap: 10px; align-items: center">
+                <select
+                  id="editAksi"
+                  class="form-control"
+                  style="max-width: 160px"
+                >
+                  <option value="tambah">
+                    <i class="fa fa-plus"></i> Tambah
+                  </option>
+                  <option value="kurang">Kurangi</option>
+                  <option value="set">Set Manual</option>
+                </select>
+                <input
+                  type="number"
+                  id="editJumlah"
+                  class="form-control"
+                  placeholder="Jumlah"
+                  min="0"
+                />
+              </div>
+            </div>
+            <div
+              id="editPreview"
+              class="alert alert-info"
+              style="display: none"
+            ></div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('modalEdit')">
+              <i class="fa fa-times"></i>Batal
+            </button>
+            <button class="btn btn-primary" onclick="simpanEdit()">
+              <i class="fa fa-refresh"></i>Update
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="modalHapus">
+        <div class="modal" style="max-width: 400px">
+          <div class="modal-header">
+            <div class="modal-title"><i class="fa fa-trash"></i>Hapus Data</div>
+            <button class="modal-close" onclick="closeModal('modalHapus')">
+              <i class="fa fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-danger">
+              <i class="fa fa-exclamation-circle"></i>
+              Apakah Anda yakin ingin menghapus data
+              <strong id="hapusNama"></strong>? Tindakan ini tidak dapat
+              dibatalkan.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              class="btn btn-secondary"
+              onclick="closeModal('modalHapus')"
+            >
+              <i class="fa fa-times"></i> Batal
+            </button>
+            <button class="btn btn-danger" onclick="konfirmasiHapus()">
+              <i class="fa fa-trash"></i> Hapus
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+      const user = JSON.parse(localStorage.getItem("sitta_user") || "null");
+      if (!user) window.location.href = "index.html";
+      document.getElementById("userName").textContent = user.nama;
+      document.getElementById("userAvatar").textContent = user.nama
+        .charAt(0)
+        .toUpperCase();
+
+      let tableData = [...dataBahanAjar];
+      let currentFilter = "all";
+      let hapusIndex = null;
+
+      function renderSummary() {
+        const total = tableData.reduce((s, d) => s + d.stok, 0);
+        const lowCount = tableData.filter((d) => d.stok < 200).length;
+        const sb = document.getElementById("summaryBar");
+        sb.innerHTML = `
+        <div class="stats-grid">
+        <div class="stat-card">
+          <div class="summary-pill">
+            <div class="summary-pill-icon"><i class="fa fa-book fa-lg"></i></div>
+            <div><div class="summary-pill-val">${tableData.length}</div><div class="summary-pill-label">Total Judul</div></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="summary-pill">
+            <div class="summary-pill-icon"><i class="fa fa-cubes fa-lg"></i></div>
+            <div><div class="summary-pill-val">${total.toLocaleString("id-ID")}</div><div class="summary-pill-label">Total Unit Stok</div></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="summary-pill">
+            <div class="summary-pill-icon"><i class="fa fa-exclamation-triangle fa-lg" style="color:var(--ut-red)"></i></div>
+            <div><div class="summary-pill-val" style="color:var(--ut-red)">${lowCount}</div><div class="summary-pill-label">Stok Rendah</div></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="summary-pill">
+            <div class="summary-pill-icon"><i class="fa fa-check-circle fa-lg" style="color:var(--ut-green)"></i></div>
+            <div><div class="summary-pill-val" style="color:var(--ut-green)">${tableData.length - lowCount}</div><div class="summary-pill-label">Stok Cukup</div></div>
+          </div>
+        </div>
+        </div>
+        </div>`;
+      }
+
+      function renderTable(data) {
+        const tbody = document.getElementById("stokTableBody");
+        tbody.innerHTML = "";
+        if (data.length === 0) {
+          document.getElementById("noDataMsg").style.display = "block";
+          document.getElementById("stokCount").textContent = "0 data";
+          return;
+        }
+        document.getElementById("noDataMsg").style.display = "none";
+        document.getElementById("stokCount").textContent =
+          `${data.length} data ditemukan`;
+
+        data.forEach((d, i) => {
+          const globalIdx = tableData.indexOf(d);
+          const isLow = d.stok < 200;
+          const tr = document.createElement("tr");
+          tr.id = `row-${globalIdx}`;
+          tr.innerHTML = `
+            <td style="color:var(--ut-gray);font-size:12px">${i + 1}</td>
+            <td><span style="font-family:var(--font-mono);font-size:12px;background:#f1f5f9;padding:2px 8px;border-radius:6px">${d.kodeLokasi}</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:12px;color:var(--ut-green-dark);font-weight:700">${d.kodeBarang}</span></td>
+            <td style="font-weight:600">${d.namaBarang}</td>
+            <td><span class="badge badge-info">${d.jenisBarang}</span></td>
+            <td style="text-align:center">${d.edisi}</td>
+            <td><span class="${isLow ? "stok-low" : "stok-ok"}">${d.stok.toLocaleString("id-ID")}</span></td>
+            <td>
+              <span class="badge ${isLow ? "badge-danger" : "badge-success"}">
+                <i class="fa ${isLow ? "fa-exclamation-triangle" : "fa-check"}"></i>
+                ${isLow ? "Rendah" : "Cukup"}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-secondary btn-sm" onclick="openEdit(${globalIdx})" title="Edit">
+                  <i class="fa fa-pencil"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="openHapus(${globalIdx})" title="Hapus">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function filterTable() {
+        const q = document.getElementById("searchStok").value.toLowerCase();
+        let filtered = tableData.filter(
+          (d) =>
+            d.kodeBarang.toLowerCase().includes(q) ||
+            d.namaBarang.toLowerCase().includes(q) ||
+            d.kodeLokasi.toLowerCase().includes(q),
+        );
+        if (currentFilter === "low")
+          filtered = filtered.filter((d) => d.stok < 200);
+        if (currentFilter === "ok")
+          filtered = filtered.filter((d) => d.stok >= 200);
+        renderTable(filtered);
+      }
+
+      function setFilter(el, f) {
+        currentFilter = f;
+        document
+          .querySelectorAll(".filter-chip")
+          .forEach((c) => c.classList.remove("active"));
+        el.classList.add("active");
+        filterTable();
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("active");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("active");
+      }
+      document.querySelectorAll(".modal-overlay").forEach((o) => {
+        o.addEventListener("click", (e) => {
+          if (e.target === o) o.classList.remove("active");
+        });
+      });
+
+      function tambahStok() {
+        const kl = document
+          .getElementById("inpKodeLokasi")
+          .value.trim()
+          .toUpperCase();
+        const kb = document
+          .getElementById("inpKodeBarang")
+          .value.trim()
+          .toUpperCase();
+        const nama = document.getElementById("inpNamaBarang").value.trim();
+        const jenis = document.getElementById("inpJenis").value;
+        const edisi = parseInt(document.getElementById("inpEdisi").value) || 1;
+        const stok = parseInt(document.getElementById("inpStok").value) || 0;
+
+        if (!kl || !kb || !nama) {
+          showToast("error", "Harap isi semua field wajib!");
+          return;
+        }
+
+        tableData.push({
+          kodeLokasi: kl,
+          kodeBarang: kb,
+          namaBarang: nama,
+          jenisBarang: jenis,
+          edisi,
+          stok,
+        });
+        closeModal("modalTambah");
+        ["inpKodeLokasi", "inpKodeBarang", "inpNamaBarang", "inpStok"].forEach(
+          (id) => (document.getElementById(id).value = ""),
+        );
+        document.getElementById("inpEdisi").value = "1";
+
+        renderSummary();
+        filterTable();
+        showToast("success", `Stok "${nama}" berhasil ditambahkan!`);
+
+        setTimeout(() => {
+          const newRow = document.getElementById(`row-${tableData.length - 1}`);
+          if (newRow) newRow.classList.add("row-highlight");
+        }, 100);
+      }
+
+      function openEdit(idx) {
+        const d = tableData[idx];
+        document.getElementById("editIndex").value = idx;
+        document.getElementById("editNama").value = d.namaBarang;
+        document.getElementById("editJumlah").value = "";
+        document.getElementById("editPreview").style.display = "none";
+        openModal("modalEdit");
+
+        document.getElementById("editJumlah").oninput = () => {
+          const aksi = document.getElementById("editAksi").value;
+          const jml =
+            parseInt(document.getElementById("editJumlah").value) || 0;
+          const prev = document.getElementById("editPreview");
+          let hasil;
+          if (aksi === "tambah") hasil = d.stok + jml;
+          else if (aksi === "kurang") hasil = Math.max(0, d.stok - jml);
+          else hasil = jml;
+          prev.innerHTML = `<i class="fa fa-info-circle"></i> Stok saat ini: <strong>${d.stok}</strong> &rarr; Stok baru: <strong>${hasil}</strong>`;
+          prev.style.display = "flex";
+        };
+        document.getElementById("editAksi").onchange =
+          document.getElementById("editJumlah").oninput;
+      }
+
+      function simpanEdit() {
+        const idx = parseInt(document.getElementById("editIndex").value);
+        const aksi = document.getElementById("editAksi").value;
+        const jml = parseInt(document.getElementById("editJumlah").value);
+        if (isNaN(jml)) {
+          showToast("error", "Masukkan jumlah yang valid!");
+          return;
+        }
+
+        const d = tableData[idx];
+        const oldStok = d.stok;
+        if (aksi === "tambah") d.stok += jml;
+        else if (aksi === "kurang") d.stok = Math.max(0, d.stok - jml);
+        else d.stok = jml;
+
+        closeModal("modalEdit");
+        renderSummary();
+        filterTable();
+        showToast(
+          "success",
+          `Stok "${d.namaBarang}" diperbarui: ${oldStok} → ${d.stok}`,
+        );
+      }
+
+      function openHapus(idx) {
+        hapusIndex = idx;
+        document.getElementById("hapusNama").textContent =
+          tableData[idx].namaBarang;
+        openModal("modalHapus");
+      }
+
+      function konfirmasiHapus() {
+        const nama = tableData[hapusIndex].namaBarang;
+        tableData.splice(hapusIndex, 1);
+        hapusIndex = null;
+        closeModal("modalHapus");
+        renderSummary();
+        filterTable();
+        showToast("success", `Data "${nama}" berhasil dihapus.`);
+      }
+
+      function showToast(type, msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = `toast ${type} show`;
+        setTimeout(() => t.classList.remove("show"), 3500);
+      }
+
+      // Init
+      renderSummary();
+      renderTable(tableData);
+      logout = () => {
+        if (confirm("Yakin ingin keluar?")) {
+          localStorage.removeItem("sitta_user");
+          window.location.href = "index.html";
+        }
+      };
+    </script>
+  </body>
+</html>

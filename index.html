@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Bahan Ajar - Universitas Terbuka</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+  </head>
+  <body>
+    <div class="login-page">
+      <div class="login-wave"></div>
+
+      <div class="login-card">
+        <div class="login-logo">
+          <div>
+            <img
+              src="assets/logo-ut.png"
+              alt="logo"
+              style="width: 100px; height: auto"
+            />
+          </div>
+        </div>
+
+        <div class="login-header">
+          <div class="login-title">Selamat Datang</div>
+          <div class="login-subtitle">
+            Sistem Informasi Tiras & Transaksi Bahan Ajar
+          </div>
+        </div>
+
+        <div id="loginAlert" style="display: none"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="email"
+              >Email <span class="required">*</span></label
+            >
+            <div class="input-group">
+              <span class="input-icon"
+                ><i class="fa fa-envelope-o" aria-hidden="true"></i
+              ></span>
+              <input
+                type="email"
+                id="email"
+                class="form-control"
+                placeholder="Masukkan email anda"
+                autocomplete="email"
+              />
+            </div>
+            <div class="field-error" id="emailError">
+              Email tidak boleh kosong
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password"
+              >Password <span class="required">*</span></label
+            >
+            <div class="input-group">
+              <span class="input-icon"
+                ><i class="fa fa-key" aria-hidden="true"></i
+              ></span>
+              <input
+                type="password"
+                id="password"
+                class="form-control has-toggle"
+                placeholder="Masukkan password anda"
+              />
+              <button
+                type="button"
+                class="pass-toggle"
+                id="togglePass"
+              ></button>
+            </div>
+            <div class="field-error" id="passError">
+              Password tidak boleh kosong
+            </div>
+          </div>
+
+          <div class="login-links">
+            <div></div>
+            <button type="button" class="link-btn" id="btnLupaPassword">
+              Lupa password?
+            </button>
+          </div>
+
+          <button type="submit" class="btn-login" id="btnLogin">
+            <span id="btnText">Masuk</span>
+          </button>
+        </form>
+
+        <div class="login-divider"><span>atau</span></div>
+
+        <div style="text-align: center">
+          <span style="font-size: 13px; color: var(--ut-gray)"
+            >Belum punya akun?
+          </span>
+          <button type="button" class="link-btn" id="btnDaftar">
+            Daftar Sekarang
+          </button>
+        </div>
+
+        <div class="login-footer">© 2026 Universitas Terbuka · SITTA v1.0</div>
+      </div>
+    </div>
+
+    <!-- Modal Lupa Password -->
+    <div class="modal-overlay" id="modalLupaPassword">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title">Lupa Password</div>
+          <button class="modal-close" onclick="closeModal('modalLupaPassword')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p
+            style="font-size: 14px; color: var(--ut-gray); margin-bottom: 16px"
+          >
+            Masukkan email yang terdaftar. Kami akan mengirimkan instruksi reset
+            password ke email Anda.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Email Terdaftar</label>
+            <div class="input-group">
+              <span class="input-icon"><i class="fa fa-envelope-o"></i></span>
+              <input
+                type="email"
+                id="resetEmail"
+                class="form-control"
+                placeholder="email@ut.ac.id"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="btn btn-secondary"
+            onclick="closeModal('modalLupaPassword')"
+          >
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="sendReset()">
+            Kirim Link Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Daftar -->
+    <div class="modal-overlay" id="modalDaftar">
+      <div class="modal" style="max-width: 520px">
+        <div class="modal-header">
+          <div class="modal-title">Buat Akun Baru</div>
+          <button class="modal-close" onclick="closeModal('modalDaftar')">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info">
+            <span
+              >Pendaftaran akun SITTA hanya dapat dilakukan oleh Administrator
+              UT Pusat. Silakan hubungi petugas terkait.</span
+            >
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Nama lengkap petugas"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email UT Daerah</label>
+            <input
+              type="email"
+              class="form-control"
+              placeholder="email@ut.ac.id"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kode UT Daerah</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Contoh: UTDAERAH-JKT"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor HP</label>
+            <input type="tel" class="form-control" placeholder="08xxxxxxxxxx" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('modalDaftar')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="submitDaftar()">
+            Kirim Permohonan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <!--ambil data dummy-->
+    <script src="js/script.js"></script>
+    <!--digunakan untuk ambil script-->
+  </body>
+</html>

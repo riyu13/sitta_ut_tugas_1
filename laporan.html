@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Bahan Ajar - Universitas Terbuka</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <style>
+      .tab-nav {
+        display: flex;
+        background: var(--ut-white);
+        border-radius: var(--radius-lg);
+        padding: 6px;
+        gap: 4px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--ut-border);
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        flex: 1;
+        min-width: 140px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        background: none;
+        color: var(--ut-gray);
+        font-family: var(--font-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .tab-btn:hover {
+        background: var(--ut-gray-light);
+        color: var(--ut-dark);
+      }
+      .tab-btn.active {
+        background: var(--ut-blueut);
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 112, 60, 0.25);
+      }
+
+      /* Monitoring */
+      .do-card {
+        background: white;
+        border: 1px solid var(--ut-border);
+        border-radius: var(--radius-lg);
+        padding: 18px 20px;
+        margin-bottom: 12px;
+        transition: var(--transition);
+      }
+      .do-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+      }
+      .do-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .do-card-left {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .do-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .do-no {
+        font-size: 12px;
+        color: var(--ut-gray);
+        font-family: var(--font-mono);
+      }
+      .do-daerah {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ut-dark);
+      }
+      .do-meta {
+        font-size: 12px;
+        color: var(--ut-gray);
+        margin-top: 2px;
+      }
+      .do-progress-label {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      /* Rekap chart bars */
+      .rekap-bar-chart {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .rekap-bar-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .rekap-bar-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        min-width: 200px;
+        color: var(--ut-dark);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rekap-bar-wrap {
+        flex: 1;
+      }
+      .rekap-bar-bg {
+        background: var(--ut-gray-light);
+        border-radius: 8px;
+        height: 24px;
+        overflow: hidden;
+      }
+      .rekap-bar-fill {
+        height: 100%;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding-left: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: white;
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .rekap-bar-val {
+        font-size: 12.5px;
+        font-weight: 700;
+        min-width: 60px;
+        text-align: right;
+        color: var(--ut-dark);
+      }
+
+      /* Histori filters */
+      .histori-filters {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .histori-filters select {
+        max-width: 180px;
+      }
+
+      /* Print area */
+      @media print {
+        .navbar,
+        .tab-nav,
+        .btn,
+        .histori-filters {
+          display: none !important;
+        }
+        body {
+          background: white;
+        }
+        .page-wrapper {
+          padding: 0;
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar" id="navbar">
+      <div class="navbar-brand">
+        <div class="navbar-logo">
+          <img
+            src="assets/logo-ut.png"
+            style="width: 35px; height: auto"
+            alt="Logo UT"
+          />
+        </div>
+        <div class="navbar-title">
+          <span class="first-child">Universitas Terbuka</span>
+          <span class="last-child">Daerah Malang</span>
+        </div>
+      </div>
+
+      <ul class="navbar-nav">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="stok.html">Stock</a></li>
+        <li><a href="tracking.html">Tracking</a></li>
+        <li class="dropdown">
+          <a href="javascript:void(0)" class="active"
+            >Laporan <i class="fa fa-caret-down"></i
+          ></a>
+          <div class="dropdown-menu">
+            <a href="laporan.html#monitoring">Monitor</a>
+            <a href="laporan.html#rekap">Rekap</a>
+          </div>
+        </li>
+        <li><a href="histori.html">Histori</a></li>
+      </ul>
+
+      <div class="navbar-user">
+        <div class="user-avatar" id="userAvatar"></div>
+        <div
+          class="user-name"
+          id="userName"
+          style="margin-right: 15px; font-weight: 500"
+        ></div>
+        <button
+          class="btn-logout"
+          onclick="logout()"
+          title="Keluar"
+          style="cursor: pointer; border: none; background: none"
+        >
+          <i
+            class="fa fa-sign-out"
+            aria-hidden="true"
+            style="font-size: 1.2rem; color: #dc3545"
+          ></i>
+        </button>
+      </div>
+    </nav>
+
+    <div class="page-wrapper">
+      <div class="page-header">
+        <h1>Laporan & Monitoring</h1>
+        <p>Progress pengiriman, rekap stok, dan histori transaksi bahan ajar</p>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="tab-nav">
+        <button
+          class="tab-btn active"
+          id="tab-monitoring"
+          onclick="switchTab('monitoring')"
+        >
+          <i class="fa fa-line-chart"></i>
+          Monitoring Progress DO
+        </button>
+        <button class="tab-btn" id="tab-rekap" onclick="switchTab('rekap')">
+          <i class="fa fa-file-text-o"></i>Rekap Bahan Ajar
+        </button>
+        <button class="tab-btn" id="tab-histori" onclick="switchTab('histori')">
+          <i class="fa fa-clock-o"></i>Histori Transaksi
+        </button>
+      </div>
+
+      <!-- ─── MONITORING SECTION ─── -->
+      <div id="section-monitoring" class="content-section active">
+        <div class="stats-grid" style="margin-bottom: 20px" id="monStats"></div>
+        <div id="monitoringCards"></div>
+      </div>
+
+      <!-- ─── REKAP SECTION ─── -->
+      <div id="section-rekap" class="content-section">
+        <div class="rekap-summary" id="rekapSummary"></div>
+        <div class="card" style="margin-bottom: 20px">
+          <div class="card-title">
+            <span class="icon icon-green"><i class="fa fa-file-text"></i></span
+            >Distribusi Stok per Judul (Unit)
+          </div>
+          <div class="rekap-bar-chart" id="rekapChart"></div>
+        </div>
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 16px;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <div class="card-title" style="margin: 0">
+              <span class="icon icon-blue"
+                ><i class="fa fa-file-text-o"></i></span
+              >Tabel Rekap Stok
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">
+              <i class="fa fa-print"></i>Cetak Laporan
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Kode Lokasi</th>
+                  <th>Kode Barang</th>
+                  <th>Nama Barang</th>
+                  <th>Jenis</th>
+                  <th>Edisi</th>
+                  <th>Stok</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rekapTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── HISTORI SECTION ─── -->
+      <div id="section-histori" class="content-section">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 16px;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <div class="card-title" style="margin: 0">
+              <span class="icon icon-orange"><i class="fa fa-clock-o"></i></span
+              >Histori
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn btn-secondary btn-sm" onclick="window.print()">
+                <i class="fa fa-print"></i>Cetak
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="exportCSV()">
+                <i class="fa fa-download"></i>Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="histori-filters">
+            <div class="input-group" style="flex: 1; max-width: 250px">
+              <span class="input-icon"><i class="fa fa-search"></i></span>
+              <input
+                type="text"
+                id="searchHistori"
+                class="form-control"
+                placeholder="Cari nama barang / DO..."
+                oninput="filterHistori()"
+              />
+            </div>
+            <select
+              id="filterStatus"
+              class="form-control"
+              style="max-width: 160px"
+              onchange="filterHistori()"
+            >
+              <option value="">Semua Status</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Proses">Proses</option>
+            </select>
+            <select
+              id="filterDaerah"
+              class="form-control"
+              style="max-width: 180px"
+              onchange="filterHistori()"
+            >
+              <option value="">Semua Daerah</option>
+              <option>Kediri</option>
+              <option>Tulungagung</option>
+              <option>Blitar</option>
+              <option>Makassar</option>
+              <option>Trenggalek</option>
+            </select>
+            <span
+              id="historiCount"
+              style="font-size: 13px; color: var(--ut-gray)"
+            ></span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tanggal</th>
+                  <th>No. DO</th>
+                  <th>Nama Barang</th>
+                  <th>Jumlah</th>
+                  <th>UT Daerah</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historiTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+      const user = JSON.parse(localStorage.getItem("sitta_user") || "null");
+      if (!user) window.location.href = "index.html";
+      document.getElementById("userName").textContent = user.nama;
+      document.getElementById("userAvatar").textContent = user.nama
+        .charAt(0)
+        .toUpperCase();
+
+      function switchTab(tab) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document
+          .querySelectorAll(".content-section")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        document.getElementById(`section-${tab}`).classList.add("active");
+        window.location.hash = tab;
+      }
+
+      // ─── MONITORING ───
+      function renderMonitoring() {
+        const selesai = dataMonitoring.filter(
+          (d) => d.status === "Selesai",
+        ).length;
+        const proses = dataMonitoring.filter(
+          (d) => d.status === "Dalam Perjalanan",
+        ).length;
+        const totalItem = dataMonitoring.reduce((s, d) => s + d.jumlahItem, 0);
+
+        document.getElementById("monStats").innerHTML = `
+        <div class="stat-card"><div class="stat-icon icon-green"><i class="fa fa-file-text-o"></i></div><div class="stat-info"><div class="stat-value">${dataMonitoring.length}</div><div class="stat-label">Total DO</div></div></div>
+        <div class="stat-card"><div class="stat-icon icon-yellow"><i class="fa fa-check"></i></div><div class="stat-info"><div class="stat-value">${selesai}</div><div class="stat-label">DO Selesai</div></div></div>
+        <div class="stat-card"><div class="stat-icon icon-blue"><i class="fa fa-car"></i></div><div class="stat-info"><div class="stat-value">${proses}</div><div class="stat-label">Dalam Perjalanan</div></div></div>
+        <div class="stat-card"><div class="stat-icon icon-orange"><i class="fa fa-cubes"></i></div><div class="stat-info"><div class="stat-value">${totalItem}</div><div class="stat-label">Total Item Dikirim</div></div></div>`;
+
+        const container = document.getElementById("monitoringCards");
+        container.innerHTML = "";
+        const colors = {
+          Selesai: "#16a34a",
+          "Dalam Perjalanan": "#2563eb",
+          Diproses: "#f97316",
+          Menunggu: "#64748b",
+        };
+        const icons = {
+          Selesai: `<i class="fa fa-check"></i>`,
+          "Dalam Perjalanan": `<i class="fa fa-car"></i>`,
+          Diproses: `<i class="fa fa-hourglass-half"></i>`,
+          Menunggu: `<i class="fa fa-clock-o"></i>`,
+        };
+        const barColors = {
+          Selesai: "progress-green",
+          "Dalam Perjalanan": "progress-blue",
+          Diproses: "progress-orange",
+          Menunggu: "progress-yellow",
+        };
+
+        dataMonitoring.forEach((d) => {
+          const c = colors[d.status] || "#64748b";
+          const ic = icons[d.status] || "<i class='fa fa-cube'></i>";
+          const bc = barColors[d.status] || "progress-yellow";
+          const card = document.createElement("div");
+          card.className = "do-card";
+          card.innerHTML = `
+          <div class="do-card-header">
+            <div class="do-card-left">
+              <div class="do-icon icon-green" style="background:${c}20">${ic}</div>
+              <div>
+                <div class="do-no">${d.noDO}</div>
+                <div class="do-daerah">${d.utDaerah}</div>
+                <div class="do-meta"><i class="fa fa-calendar"></i> ${d.tanggalKirim} &nbsp;·&nbsp; <i class="fa fa-cube"></i> ${d.jumlahItem} item</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <span class="badge ${d.status === "Selesai" ? "badge-success" : d.status === "Dalam Perjalanan" ? "badge-info" : d.status === "Diproses" ? "badge-warning" : "badge-gray"}">${d.status}</span>
+              <div class="do-progress-label" style="color:${c};margin-top:6px">${d.progres}%</div>
+            </div>
+          </div>
+          <div class="progress" style="height:12px">
+            <div class="progress-bar ${bc}" style="width:0%" data-target="${d.progres}%"></div>
+          </div>`;
+          container.appendChild(card);
+        });
+
+        // Animate progress bars
+        setTimeout(() => {
+          document
+            .querySelectorAll(".progress-bar[data-target]")
+            .forEach((bar) => {
+              bar.style.width = bar.dataset.target;
+            });
+        }, 150);
+      }
+
+      // ─── REKAP ───
+      function renderRekap() {
+        const totalStok = dataBahanAjar.reduce((s, d) => s + d.stok, 0);
+        const maxStok = Math.max(...dataBahanAjar.map((d) => d.stok));
+        const lowCount = dataBahanAjar.filter((d) => d.stok < 200).length;
+
+        document.getElementById("rekapSummary").innerHTML = `
+        <div class="rekap-item"><div class="rekap-num">${dataBahanAjar.length}</div><div class="rekap-label">Total Judul BA</div></div>
+        <div class="rekap-item"><div class="rekap-num">${totalStok.toLocaleString("id-ID")}</div><div class="rekap-label">Total Unit Stok</div></div>
+        <div class="rekap-item"><div class="rekap-num" style="color:var(--ut-red)">${lowCount}</div><div class="rekap-label">Stok Rendah</div></div>
+        <div class="rekap-item"><div class="rekap-num">${Math.round(totalStok / dataBahanAjar.length)}</div><div class="rekap-label">Rata-rata Stok</div></div>`;
+
+        const gradients = [
+          "#00703c",
+          "#16a34a",
+          "#22c55e",
+          "#2563eb",
+          "#3b82f6",
+          "#f97316",
+          "#f59e0b",
+          "#8b5cf6",
+          "#ec4899",
+          "#64748b",
+        ];
+        const chart = document.getElementById("rekapChart");
+        chart.innerHTML = "";
+        dataBahanAjar.forEach((d, i) => {
+          const pct = Math.round((d.stok / maxStok) * 100);
+          const div = document.createElement("div");
+          div.className = "rekap-bar-item";
+          div.innerHTML = `
+          <div class="rekap-bar-label" title="${d.namaBarang}">${d.namaBarang}</div>
+          <div class="rekap-bar-wrap">
+            <div class="rekap-bar-bg">
+              <div class="rekap-bar-fill" style="width:0%;background:${gradients[i % gradients.length]}" data-target="${pct}%">${d.stok}</div>
+            </div>
+          </div>
+          <div class="rekap-bar-val">${d.stok.toLocaleString("id-ID")}</div>`;
+          chart.appendChild(div);
+        });
+
+        setTimeout(() => {
+          document
+            .querySelectorAll(".rekap-bar-fill[data-target]")
+            .forEach((bar) => {
+              bar.style.width = bar.dataset.target;
+            });
+        }, 150);
+
+        const tbody = document.getElementById("rekapTable");
+        tbody.innerHTML = "";
+        dataBahanAjar.forEach((d, i) => {
+          const isLow = d.stok < 200;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td style="color:var(--ut-gray);font-size:12px">${i + 1}</td>
+          <td><span style="font-family:var(--font-mono);font-size:12px;background:#f1f5f9;padding:2px 8px;border-radius:6px">${d.kodeLokasi}</span></td>
+          <td><span style="font-family:var(--font-mono);font-size:12px;color:var(--ut--blueut-dark);font-weight:700">${d.kodeBarang}</span></td>
+          <td style="font-weight:600">${d.namaBarang}</td>
+          <td><span class="badge badge-info">${d.jenisBarang}</span></td>
+          <td style="text-align:center">${d.edisi}</td>
+          <td style="font-weight:700;color:${isLow ? "var(--ut-red)" : "var(--ut--blueut)"}">${d.stok.toLocaleString("id-ID")}</td>
+          <td><span class="badge ${isLow ? "badge-danger" : "badge-success"}">${isLow ? "<i class='fa fa-warning'></i> Rendah" : "<i class='fa fa-check'></i> Cukup"}</span></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ─── HISTORI ───
+      function renderHistori(data) {
+        const tbody = document.getElementById("historiTable");
+        tbody.innerHTML = "";
+        document.getElementById("historiCount").textContent =
+          `${data.length} transaksi`;
+        data.forEach((d, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td style="color:var(--ut-gray);font-size:12px">${i + 1}</td>
+          <td style="font-family:var(--font-mono);font-size:12px">${d.tanggal}</td>
+          <td><span style="font-family:var(--font-mono);font-size:12px;color:var(--ut--blueut-dark);font-weight:700">${d.noDO}</span></td>
+          <td style="font-weight:600">${d.namaBarang}</td>
+          <td style="font-weight:700;text-align:center">${d.jumlah}</td>
+          <td>${d.utDaerah}</td>
+          <td><span class="badge ${d.status === "Selesai" ? "badge-success" : "badge-warning"}">${d.status === "Selesai" ? "<i class='fa fa-check'></i>" : "<i class='fa fa-hourglass-half'></i>"} ${d.status}</span></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function filterHistori() {
+        const q = document.getElementById("searchHistori").value.toLowerCase();
+        const status = document.getElementById("filterStatus").value;
+        const daerah = document.getElementById("filterDaerah").value;
+        const filtered = dataHistori.filter(
+          (d) =>
+            (d.namaBarang.toLowerCase().includes(q) ||
+              d.noDO.toLowerCase().includes(q)) &&
+            (status === "" || d.status === status) &&
+            (daerah === "" || d.utDaerah === daerah),
+        );
+        renderHistori(filtered);
+      }
+
+      function exportCSV() {
+        const headers = [
+          "Tanggal",
+          "No DO",
+          "Nama Barang",
+          "Jumlah",
+          "UT Daerah",
+          "Status",
+        ];
+        const rows = dataHistori.map((d) => [
+          d.tanggal,
+          d.noDO,
+          d.namaBarang,
+          d.jumlah,
+          d.utDaerah,
+          d.status,
+        ]);
+        const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "histori-transaksi-sitta.csv";
+        a.click();
+      }
+
+      function logout() {
+        if (confirm("Yakin ingin keluar?")) {
+          localStorage.removeItem("sitta_user");
+          window.location.href = "index.html";
+        }
+      }
+
+      // Init
+      renderMonitoring();
+      renderRekap();
+      renderHistori(dataHistori);
+
+      // Check hash for initial tab
+      const hash = window.location.hash.replace("#", "");
+      if (["rekap", "histori", "monitoring"].includes(hash)) switchTab(hash);
+    </script>
+  </body>
+</html>

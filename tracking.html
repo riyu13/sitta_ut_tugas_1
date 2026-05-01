@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Bahan Ajar - Universitas Terbuka</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <style>
+      .tracking-result {
+        display: none;
+        animation: fadeIn 0.4s ease;
+      }
+      .tracking-result.visible {
+        display: block;
+      }
+      .pkg-header {
+        background: linear-gradient(
+          135deg,
+          var(--ut-blueut-dark),
+          var(--ut-blueut)
+        );
+        color: white;
+        border-radius: var(--radius-lg);
+        padding: 24px 28px;
+        margin-bottom: 20px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: start;
+      }
+      .pkg-no {
+        font-size: 12px;
+        opacity: 0.75;
+        font-family: var(--font-mono);
+        margin-bottom: 4px;
+      }
+      .pkg-name {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .pkg-nim {
+        font-size: 13px;
+        opacity: 0.8;
+      }
+      .pkg-route {
+        font-size: 13px;
+        opacity: 0.75;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pkg-status-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .detail-box {
+        background: var(--ut-gray-light);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+      }
+      .detail-box-label {
+        font-size: 11px;
+        color: var(--ut-gray);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .detail-box-value {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--ut-dark);
+        margin-top: 4px;
+      }
+      .not-found-msg {
+        text-align: center;
+        padding: 40px 20px;
+        display: none;
+      }
+      .not-found-msg.visible {
+        display: block;
+      }
+      .not-found-msg .nf-icon {
+        font-size: 56px;
+        margin-bottom: 12px;
+      }
+      .not-found-msg h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ut-dark);
+        margin-bottom: 6px;
+      }
+      .not-found-msg p {
+        font-size: 14px;
+        color: var(--ut-gray);
+      }
+      .search-hint {
+        font-size: 12px;
+        color: var(--ut-gray);
+        margin-top: 8px;
+      }
+      .sample-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .chip {
+        background: var(--ut-green-light);
+        color: var(--ut-green-dark);
+        border: 1.5px solid var(--ut-green);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        font-family: var(--font-mono);
+      }
+      .chip:hover {
+        background: var(--ut-green);
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar" id="navbar">
+      <div class="navbar-brand">
+        <div class="navbar-logo">
+          <img
+            src="assets/logo-ut.png"
+            style="width: 35px; height: auto"
+            alt="Logo UT"
+          />
+        </div>
+        <div class="navbar-title">
+          <span class="first-child">Universitas Terbuka</span>
+          <span class="last-child">Daerah Malang</span>
+        </div>
+      </div>
+
+      <ul class="navbar-nav">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="stok.html">Stock</a></li>
+        <li><a href="tracking.html" class="active">Tracking</a></li>
+        <li class="dropdown">
+          <a href="javascript:void(0)"
+            >Laporan <i class="fa fa-caret-down"></i
+          ></a>
+          <div class="dropdown-menu">
+            <a href="laporan.html#monitoring">Monitor</a>
+            <a href="laporan.html#rekap">Rekap</a>
+          </div>
+        </li>
+        <li><a href="histori.html">Histori</a></li>
+      </ul>
+
+      <div class="navbar-user">
+        <div class="user-avatar" id="userAvatar"></div>
+        <div
+          class="user-name"
+          id="userName"
+          style="margin-right: 15px; font-weight: 500"
+        ></div>
+        <button
+          class="btn-logout"
+          onclick="logout()"
+          title="Keluar"
+          style="cursor: pointer; border: none; background: none"
+        >
+          <i
+            class="fa fa-sign-out"
+            aria-hidden="true"
+            style="font-size: 1.2rem; color: #dc3545"
+          ></i>
+        </button>
+      </div>
+    </nav>
+
+    <div class="page-wrapper">
+      <div class="page-header">
+        <h1>Tracking Pengiriman</h1>
+        <p>Lacak status pengiriman</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 24px">
+        <div class="card-title">
+          <span class="fa fa-search icon icon-blue"></span>Cari Nomor DO /
+          Billing
+        </div>
+        <div class="search-bar">
+          <div class="input-group" style="flex: 1">
+            <span class="fa fa-calendar input-icon"></span>
+            <input
+              type="text"
+              id="searchInput"
+              class="form-control"
+              placeholder="Masukkan No. DO atau No. Billing (contoh: DO2024001)"
+            />
+          </div>
+          <button
+            class="btn btn-primary btn-lg"
+            id="btnCari"
+            onclick="cariTracking()"
+          >
+            Cari
+          </button>
+          <button class="btn btn-secondary btn-lg" onclick="resetTracking()">
+            ✕ Reset
+          </button>
+        </div>
+        <div class="search-hint">Contoh nomor DO yang tersedia:</div>
+        <div class="sample-chips">
+          <span class="chip" onclick="fillAndSearch('DO2024001')"
+            >DO2024001</span
+          >
+          <span class="chip" onclick="fillAndSearch('DO2024002')"
+            >DO2024002</span
+          >
+          <span class="chip" onclick="fillAndSearch('DO2024003')"
+            >DO2024003</span
+          >
+          <span class="chip" onclick="fillAndSearch('BL2024001')"
+            >BL2024001</span
+          >
+        </div>
+      </div>
+
+      <!-- Not Found -->
+      <div class="not-found-msg" id="notFoundMsg">
+        <div class="nf-icon"><i class="fa fa-search"></i></div>
+        <h3>Data Tidak Ditemukan</h3>
+        <p>
+          Nomor DO / Billing yang Anda cari tidak ada dalam sistem.<br />Pastikan
+          nomor yang dimasukkan benar.
+        </p>
+      </div>
+
+      <!-- Result -->
+      <div class="tracking-result" id="trackingResult">
+        <!-- Package Header -->
+        <div class="pkg-header" id="pkgHeader"></div>
+
+        <!-- Progress Bar Status -->
+        <div class="card" style="margin-bottom: 20px">
+          <div class="card-title">
+            <span class="icon icon-green"><i class="fa fa-bar-chart"></i></span
+            >Status Pengiriman
+          </div>
+          <div
+            id="statusSteps"
+            style="
+              display: flex;
+              gap: 0;
+              margin-bottom: 16px;
+              overflow-x: auto;
+              padding-bottom: 4px;
+            "
+          ></div>
+          <div class="progress" style="height: 14px">
+            <div
+              class="progress-bar progress-green"
+              id="mainProgress"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-top: 6px;
+            "
+          >
+            <span style="font-size: 12px; color: var(--ut-gray)">Diproses</span>
+            <span
+              style="font-size: 12px; font-weight: 700; color: var(--ut-green)"
+              id="progressLabel"
+              >0%</span
+            >
+            <span style="font-size: 12px; color: var(--ut-gray)">Terkirim</span>
+          </div>
+        </div>
+
+        <!-- Detail Grid -->
+        <div class="detail-grid" id="detailGrid"></div>
+
+        <!-- Timeline -->
+        <div class="card">
+          <div class="card-title">
+            <span class="icon icon-orange"
+              ><i class="fa fa-map-marker"></i></span
+            >Perjalanan Paket
+          </div>
+          <div class="timeline" id="timeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+      // Auth
+      const user = JSON.parse(localStorage.getItem("sitta_user") || "null");
+      if (!user) window.location.href = "index.html";
+      document.getElementById("userName").textContent = user.nama;
+      document.getElementById("userAvatar").textContent = user.nama
+        .charAt(0)
+        .toUpperCase();
+
+      // Check URL param
+      const urlParams = new URLSearchParams(window.location.search);
+      const doParam = urlParams.get("do");
+      if (doParam) {
+        document.getElementById("searchInput").value = doParam;
+        cariTracking();
+      }
+
+      function fillAndSearch(val) {
+        document.getElementById("searchInput").value = val;
+        cariTracking();
+      }
+
+      function resetTracking() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("trackingResult").classList.remove("visible");
+        document.getElementById("notFoundMsg").classList.remove("visible");
+      }
+
+      function cariTracking() {
+        const q = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toUpperCase();
+        if (!q) {
+          alert("Masukkan nomor DO atau Billing terlebih dahulu!");
+          return;
+        }
+
+        const found = dataTracking.find(
+          (d) => d.noDO.toUpperCase() === q || d.noBilling.toUpperCase() === q,
+        );
+
+        document.getElementById("trackingResult").classList.remove("visible");
+        document.getElementById("notFoundMsg").classList.remove("visible");
+
+        if (!found) {
+          document.getElementById("notFoundMsg").classList.add("visible");
+          return;
+        }
+
+        renderTracking(found);
+      }
+
+      function renderTracking(d) {
+        // Header
+        const statusColor =
+          d.status === "Terkirim"
+            ? "#16a34a"
+            : d.status === "Dalam Perjalanan"
+              ? "#2563eb"
+              : "#f97316";
+        document.getElementById("pkgHeader").innerHTML = `
+        <div>
+          <div class="pkg-no">No. DO: ${d.noDO} · Billing: ${d.noBilling}</div>
+          <div class="pkg-name">${d.namaMahasiswa}</div>
+          <div class="pkg-nim">NIM: ${d.nim}</div>
+          <div class="pkg-route"><i class='fa fa-map-marker'></i> ${d.asal} <span>→</span> ${d.tujuan}</div>
+        </div>
+        <div>
+          <div class="pkg-status-badge" style="color:black">${d.status === "Terkirim" ? "<i class='fa fa-check'></i>" : d.status === "Dalam Perjalanan" ? "<i class='fa fa-car'></i>" : "<i class='fa fa-hourglass-half'></i>"} ${d.status}</div>
+        </div>`;
+
+        // Progress steps
+        const steps = [
+          "Diproses",
+          "Dikirim",
+          "Dalam Perjalanan",
+          "Tiba di Tujuan",
+          "Terkirim",
+        ];
+        const statusMap = { Diproses: 1, "Dalam Perjalanan": 3, Terkirim: 5 };
+        const currentStep = statusMap[d.status] || 1;
+        const progressPct = (currentStep / 5) * 100;
+
+        const stepsEl = document.getElementById("statusSteps");
+        stepsEl.innerHTML = "";
+        steps.forEach((s, i) => {
+          const done = i < currentStep;
+          const active = i === currentStep - 1;
+          const div = document.createElement("div");
+          div.style.cssText = `flex:1;text-align:center;padding:8px 4px;border-bottom:3px solid ${done || active ? "var(--ut-green)" : "var(--ut-border)"};min-width:80px`;
+          div.innerHTML = `
+          <div style="font-size:18px;margin-bottom:4px">${done ? "<i class='fa fa-check'></i>" : active ? "<i class='fa fa-circle'></i>" : "<i class='fa fa-circle-o'></i>"}</div>
+          <div style="font-size:11px;font-weight:${active ? "700" : "500"};color:${active ? "var(--ut-green)" : "var(--ut-gray)"}">${s}</div>`;
+          stepsEl.appendChild(div);
+        });
+
+        document.getElementById("mainProgress").style.width = progressPct + "%";
+        document.getElementById("progressLabel").textContent =
+          Math.round(progressPct) + "%";
+
+        // Detail boxes
+        const details = [
+          {
+            label: "Ekspedisi",
+            value: d.ekspedisi,
+            icon: "<i class='fa fa-car'></i>",
+          },
+          {
+            label: "Jenis Paket",
+            value: d.jenisPaket,
+            icon: "<i class='fa fa-cube'></i>",
+          },
+          {
+            label: "Tanggal Kirim",
+            value: d.tanggalKirim,
+            icon: "<i class='fa fa-calendar'></i>",
+          },
+          {
+            label: "Jenis Barang",
+            value: d.jenisBarang,
+            icon: "<i class='fa fa-cubes'></i>",
+          },
+          {
+            label: "Total Pembayaran",
+            value: "Rp " + d.totalPembayaran.toLocaleString("id-ID"),
+            icon: "<i class='fa fa-money'></i>",
+          },
+          {
+            label: "Status",
+            value: d.status,
+            icon: "<i class='fa fa-bar-chart'></i>",
+          },
+        ];
+        const dg = document.getElementById("detailGrid");
+        dg.innerHTML = "";
+        details.forEach((det) => {
+          const box = document.createElement("div");
+          box.className = "detail-box";
+          box.innerHTML = `<div class="detail-box-label">${det.icon} ${det.label}</div><div class="detail-box-value">${det.value}</div>`;
+          dg.appendChild(box);
+        });
+
+        // Timeline
+        const tl = document.getElementById("timeline");
+        tl.innerHTML = "";
+        d.perjalanan.forEach((p, i) => {
+          const isLast = i === d.perjalanan.length - 1;
+          const div = document.createElement("div");
+          div.className = `timeline-item ${isLast ? "active" : "done"}`;
+          div.innerHTML = `
+          <div class="timeline-date">${p.tanggal}</div>
+          <div class="timeline-status">${p.status}</div>
+          <div class="timeline-location"><i class='fa fa-map-marker'></i> ${p.lokasi}</div>`;
+          tl.appendChild(div);
+        });
+
+        document.getElementById("trackingResult").classList.add("visible");
+        setTimeout(() => {
+          document.getElementById("mainProgress").style.width =
+            progressPct + "%";
+        }, 100);
+      }
+
+      function logout() {
+        if (confirm("Yakin ingin keluar?")) {
+          localStorage.removeItem("sitta_user");
+          window.location.href = "index.html";
+        }
+      }
+    </script>
+  </body>
+</html>
